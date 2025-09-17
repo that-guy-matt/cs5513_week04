@@ -1,18 +1,22 @@
-// Import the built-in <Head> component from Next.js
-// This allows you to set metadata in the <head> of the HTML document (like title, meta tags, etc.)
+import { getSortedPostsData } from '../lib/posts';
 import Head from 'next/head';
-
-// Import a custom Layout component and a named export `siteTitle` from your layout file
-// `Layout` is a wrapper component that defines consistent structure (e.g., header, footer, etc.)
-// `siteTitle` is likely a string constant used for the page title
 import Layout, { siteTitle } from '../components/layout';
-
-// Import CSS module styles
-// `utilStyles` is an object where class names map to unique, scoped CSS class names
 import utilStyles from '../styles/utils.module.css';
+import Link from 'next/link';
+import Date from '../components/date';
 
+export async function getStaticProps() {
+  const allPostsData = getSortedPostsData();
+  return {
+    props: {
+      allPostsData,
+    },
+  } 
+}
 // Export the default Home page component (this is what Next.js will render at the `/` route)
-export default function Home() {
+export default function Home({ allPostsData 
+
+}) {
   return (
     // Wrap the page content inside the Layout component
     // Passing `home` as a prop might toggle special styling/behavior in Layout
@@ -30,10 +34,20 @@ export default function Home() {
           I’m interested in solving problems, picking up new skills, and experimenting with technology.
         </p> 
 
-        <p>
-          (This is a sample website - you’ll be building a site like this on{' '}
-          <a href="https://nextjs.org/learn">our Next.js tutorial</a>.)
-        </p>
+      </section>
+      <section className={`${utilStyles.headingMd} ${utilStyles.padding1px}`}>
+        <h2 className={utilStyles.headingLg}>Blog</h2>
+        <ul className={utilStyles.list}>
+          {allPostsData.map(({ id, date, title }) => (
+            <li className={utilStyles.listItem} key={id}>
+              <Link href={`/posts/${id}`}>{title}</Link>
+              <br />
+              <small className={utilStyles.lightText}>
+                <Date dateString={date} />
+              </small>
+            </li>
+          ))}
+        </ul>
       </section>
     </Layout>
   );
